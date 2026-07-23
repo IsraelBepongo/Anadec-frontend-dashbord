@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ANADEC</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        /* Variables CSS */
+        :root {
+            --bg-body: #ffffff;
+            --text-color: #212529;
+            --navbar-bg: #ffffff;
+            --sidebar-bg: #f8f9fa;
+            --sidebar-link-color: #333333;
+            --sidebar-link-hover: rgba(0, 0, 0, 0.05);
+            --chart-grid-color: #e5e5e5;
+            --anadec-blue: #0056b3;
+        }
+
+        [data-bs-theme="dark"] {
+            --bg-body: #121212;
+            --text-color: #f8f9fa;
+            --navbar-bg: #1e1e1e;
+            --sidebar-bg: #181818;
+            --sidebar-link-color: #cccccc;
+            --sidebar-link-hover: rgba(255, 255, 255, 0.08);
+            --chart-grid-color: #333333;
+        }
+
+        body {
+            font-size: .875rem;
+            padding-top: 60px;
+            background-color: var(--bg-body);
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Top Navbar */
+        .navbar {
+            background-color: var(--navbar-bg) !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+            z-index: 1030;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Sidebar Base Style */
+        .sidebar {
+            position: fixed;
+            top: 60px;
+            bottom: 0;
+            left: 0;
+            z-index: 1040;
+            padding: 0;
+            box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+            background-color: var(--sidebar-bg) !important;
+            transition: width 0.3s ease, background-color 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-sticky {
+            height: calc(100vh - 60px);
+            overflow-x: hidden;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            padding-bottom: 25px; /* Espace pour la barre bleue tout en bas */
+            padding-right: 8px; /* ESPACE À DROITE POUR DÉCOLLER LA SCROLLBAR */
+        }
+
+        /* Style fin et propre pour la barre de défilement (Scrollbar) */
+        .sidebar-sticky::-webkit-scrollbar {
+            width: 5px;
+        }
+        .sidebar-sticky::-webkit-scrollbar-thumb {
+            background-color: rgba(0, 0, 0, 0.15);
+            border-radius: 4px;
+        }
+        .sidebar-sticky::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar-content {
+            padding: 15px 4px 0;
+        }
+
+        .sidebar .nav-link {
+            font-weight: 500;
+            color: var(--sidebar-link-color);
+            padding: .6rem .2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-decoration: none;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: var(--sidebar-link-hover);
+        }
+
+        /* Centrage des icônes */
+        .sidebar .nav-link .bi-main-icon {
+            font-size: 1.25rem;
+            width: 44px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #727272;
+            flex-shrink: 0;
+        }
+
+        .sidebar .nav-link.active {
+            color: var(--anadec-blue);
+        }
+
+        .sidebar .nav-link.active .bi-main-icon {
+            color: var(--anadec-blue);
+        }
+
+        .sidebar .chevron-icon {
+            transition: transform 0.2s ease;
+            font-size: 0.75rem;
+            color: #888;
+        }
+
+        .sidebar .nav-link[aria-expanded="true"] .chevron-icon {
+            transform: rotate(90deg);
+        }
+
+        .sidebar-submenu .nav-link {
+            padding-left: 2.8rem;
+            font-weight: 400;
+            font-size: 0.825rem;
+            color: var(--sidebar-link-color);
+            opacity: 0.8;
+        }
+
+        .sidebar-submenu .nav-link:hover {
+            color: var(--anadec-blue);
+            opacity: 1;
+        }
+
+        .sidebar-heading {
+            font-size: .75rem;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        /* Ligne bleue collée TOUT EN BAS de la sidebar */
+        .sidebar-bottom-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background-color: var(--anadec-blue);
+        }
+
+        /* ------------------------------------------------------------- */
+        /* COMPORTEMENT DESKTOP (> 992px) : SEULEMENT LES ICÔNES PAR DÉFAUT */
+        /* ------------------------------------------------------------- */
+        @media (min-width: 992px) {
+            .sidebar {
+                width: 68px; /* Légèrement élargi pour donner plus d'espace */
+                overflow: hidden;
+            }
+
+            .sidebar .nav-link span,
+            .sidebar .chevron-icon,
+            .sidebar-submenu,
+            .sidebar-heading span,
+            .sidebar-heading a {
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity 0.2s ease;
+            }
+
+            /* Au survol de la souris */
+            .sidebar:hover {
+                width: 240px;
+                box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+            }
+
+            .sidebar:hover .nav-link span,
+            .sidebar:hover .chevron-icon,
+            .sidebar:hover .sidebar-submenu,
+            .sidebar:hover .sidebar-heading span,
+            .sidebar:hover .sidebar-heading a {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            main {
+                margin-left: 68px !important;
+                width: calc(100% - 68px) !important;
+                transition: margin-left 0.3s ease, width 0.3s ease;
+            }
+        }
+
+        /* Backdrop overlay Mobile */
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            top: 60px;
+            left: 0;
+            width: 100vw;
+            height: calc(100vh - 60px);
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1035;
+        }
+
+        .sidebar-backdrop.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navbar -->
+    <nav class="navbar navbar-expand fixed-top px-3 py-2">
+        <div class="container-fluid d-flex align-items-center justify-content-between p-0">
+            <div class="d-flex align-items-center gap-3">
+                <a class="navbar-brand m-0 p-0 d-flex align-items-center" href="#">
+                    <img src="../image/LOGO_ANADEC.png" alt="Logo ANADEC" height="38" style="object-fit: contain;">
+                </a>
+                <div class="position-relative ms-2 d-none d-md-block">
+                    <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y text-secondary ms-2"></i>
+                    <input type="text" class="form-control border-0 bg-transparent ps-4 shadow-none" placeholder="Search now" style="font-size: 0.9rem;">
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center">
+                <div class="d-none d-md-flex align-items-center gap-3">
+                    <button class="btn btn-link text-secondary p-0 shadow-none border-0 themeToggle" title="Changer le thème">
+                        <i class="bi bi-moon-stars fs-5 themeIcon"></i>
+                    </button>
+                    <div class="position-relative">
+                        <button class="btn btn-link text-secondary p-0 shadow-none border-0">
+                            <i class="bi bi-bell fs-5"></i>
+                        </button>
+                        <span class="position-absolute top-0 start-100 translate-middle p-1 bg-primary border border-light rounded-circle"></span>
+                    </div>
+                    <div class="ms-1">
+                        <img src="../image/1926519831.jpg" alt="Profile" class="rounded-circle" width="38" height="38" style="object-fit: cover;">
+                    </div>
+                    <button class="btn btn-link text-secondary p-0 shadow-none border-0 ms-1">
+                        <i class="bi bi-three-dots fs-5"></i>
+                    </button>
+                </div>
+                <button class="btn btn-link text-secondary p-0 shadow-none border-0 d-lg-none" type="button" id="mobileMenuToggle" aria-label="Toggle navigation">
+                    <i class="bi bi-list fs-2"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Overlay Mobile -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="container-fluid">
+        <div class="row">
+            
+            <!-- Sidebar Left -->
+            <nav id="sidebarMenu" class="sidebar collapse d-lg-block col-lg-2">
+                <div class="position-sticky sidebar-sticky">
+                    
+                    <div class="sidebar-content">
+                        <!-- Profil & Recherche Mobile -->
+                        <div class="d-lg-none p-3 mb-3 border-bottom rounded bg-body-tertiary">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <img src="../image/1926519831.jpg" alt="Profile" class="rounded-circle" width="40" height="40" style="object-fit: cover;">
+                                    <div>
+                                        <h6 class="m-0 font-weight-bold" style="font-size: 0.9rem;">Utilisateur</h6>
+                                        <small class="text-muted" style="font-size: 0.75rem;">Admin</small>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <button class="btn btn-sm btn-outline-secondary themeToggle border-0 p-1">
+                                        <i class="bi bi-moon-stars fs-5 themeIcon"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="position-relative">
+                                <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y text-secondary ms-2"></i>
+                                <input type="text" class="form-control form-control-sm ps-4 shadow-none" placeholder="Rechercher...">
+                            </div>
+                        </div>
+
+                        <!-- Menu de Navigation principal -->
+                        <ul class="nav flex-column">
+                            
+                            <!-- 1. Dashboard -->
+                            <li class="nav-item">
+                                <a class="nav-link active" data-bs-toggle="collapse" href="#menuDashboard" role="button" aria-expanded="true">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-house-door bi-main-icon"></i>
+                                        <span>Dashboard</span>
+                                    </div>
+                                    <i class="bi bi-chevron-right chevron-icon"></i>
+                                </a>
+                                <div class="collapse show sidebar-submenu" id="menuDashboard">
+                                    <ul class="nav flex-column">
+                                        <li class="nav-item"><a class="nav-link active" href="#">Overview</a></li>
+                                        <li class="nav-item"><a class="nav-link" href="#">Analytics</a></li>
+                                        <li class="nav-item"><a class="nav-link" href="#">eCommerce</a></li>
+                                    </ul>
+                                </div>
+                            </li>
+
+                            <!-- 2. Orders -->
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="collapse" href="#menuOrders" role="button" aria-expanded="false">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-file-earmark bi-main-icon"></i>
+                                        <span>Orders</span>
+                                    </div>
+                                    <i class="bi bi-chevron-right chevron-icon"></i>
+                                </a>
+                                <div class="collapse sidebar-submenu" id="menuOrders">
+                                    <ul class="nav flex-column">
+                                        <li class="nav-item"><a class="nav-link" href="#">All Orders</a></li>
+                                        <li class="nav-item"><a class="nav-link" href="#">Pending</a></li>
+                                    </ul>
+                                </div>
+                            </li>
+
+                            <!-- 3. Products -->
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="collapse" href="#menuProducts" role="button" aria-expanded="false">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-cart bi-main-icon"></i>
+                                        <span>Products</span>
+                                    </div>
+                                    <i class="bi bi-chevron-right chevron-icon"></i>
+                                </a>
+                                <div class="collapse sidebar-submenu" id="menuProducts">
+                                    <ul class="nav flex-column">
+                                        <li class="nav-item"><a class="nav-link" href="#">Product List</a></li>
+                                    </ul>
+                                </div>
+                            </li>
+
+                            <!-- 4. Customers -->
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="collapse" href="#menuCustomers" role="button" aria-expanded="false">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-people bi-main-icon"></i>
+                                        <span>Customers</span>
+                                    </div>
+                                    <i class="bi bi-chevron-right chevron-icon"></i>
+                                </a>
+                                <div class="collapse sidebar-submenu" id="menuCustomers">
+                                    <ul class="nav flex-column">
+                                        <li class="nav-item"><a class="nav-link" href="#">All Customers</a></li>
+                                    </ul>
+                                </div>
+                            </li>
+
+                            <!-- 5. Reports -->
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="collapse" href="#menuReports" role="button" aria-expanded="false">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-bar-chart-line bi-main-icon"></i>
+                                        <span>Reports</span>
+                                    </div>
+                                    <i class="bi bi-chevron-right chevron-icon"></i>
+                                </a>
+                                <div class="collapse sidebar-submenu" id="menuReports">
+                                    <ul class="nav flex-column">
+                                        <li class="nav-item"><a class="nav-link" href="#">Sales Report</a></li>
+                                    </ul>
+                                </div>
+                            </li>
+
+                            <!-- 6. Integrations -->
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="collapse" href="#menuIntegrations" role="button" aria-expanded="false">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-layers bi-main-icon"></i>
+                                        <span>Integrations</span>
+                                    </div>
+                                    <i class="bi bi-chevron-right chevron-icon"></i>
+                                </a>
+                                <div class="collapse sidebar-submenu" id="menuIntegrations">
+                                    <ul class="nav flex-column">
+                                        <li class="nav-item"><a class="nav-link" href="#">API Keys</a></li>
+                                    </ul>
+                                </div>
+                            </li>
+                        </ul>
+
+                        <!-- SAVED REPORTS -->
+                        <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted text-uppercase">
+                            <span>SAVED REPORTS</span>
+                            <a class="link-secondary" href="#"><i class="bi bi-plus-circle"></i></a>
+                        </h6>
+                        
+                        <ul class="nav flex-column mb-3">
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="collapse" href="#menuSavedReports" role="button" aria-expanded="true">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-folder bi-main-icon"></i>
+                                        <span>Report List</span>
+                                    </div>
+                                    <i class="bi bi-chevron-right chevron-icon"></i>
+                                </a>
+                                <div class="collapse show sidebar-submenu" id="menuSavedReports">
+                                    <ul class="nav flex-column">
+                                        <li class="nav-item"><a class="nav-link" href="#">Current month</a></li>
+                                    </ul>
+                                </div>
+                            </li>
+                        </ul>
+
+                        <!-- SECTION BAS : PARAMÈTRES ET DÉCONNEXION -->
+                        <hr class="my-2 opacity-25">
+                        <ul class="nav flex-column">
+                            <li class="nav-item">
+                                <a class="nav-link" href="#">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-gear bi-main-icon"></i>
+                                        <span>Paramètres</span>
+                                    </div>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-danger" href="#">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-box-arrow-right bi-main-icon text-danger"></i>
+                                        <span>Déconnexion</span>
+                                    </div>
+                                </a>
+                            </li>
+                        </ul>
+
+                    </div>
+
+                    <!-- BARRE BLEUE VRAIMENT TOUT EN BAS -->
+                    <div class="sidebar-bottom-bar"></div>
+
+                </div>
+            </nav>
+
+            <!-- Main Content Area -->
+            <main class="col-12 col-lg-10 px-md-4 pt-3">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+                    <h1 class="h2">Dashboard</h1>
+                </div>
+
+                <canvas class="my-4 w-100" id="myChart" width="900" height="380"></canvas>
+            </main>
+
+        </div>
+    </div>
+
+    <!-- JS Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        // Chart.js Setup
+        const ctx = document.getElementById('myChart');
+        const myChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+                datasets: [{
+                    data: [15339, 21345, 18483, 24003, 23489, 24092, 12034],
+                    backgroundColor: 'transparent',
+                    borderColor: '#0056b3',
+                    borderWidth: 3
+                }]
+            }
+        });
+
+        // Theme Toggle
+        const themeToggleBtns = document.querySelectorAll('.themeToggle');
+        const themeIcons = document.querySelectorAll('.themeIcon');
+        const htmlElement = document.documentElement;
+
+        function setTheme(theme) {
+            htmlElement.setAttribute('data-bs-theme', theme);
+            localStorage.setItem('theme', theme);
+            themeIcons.forEach(icon => {
+                icon.className = theme === 'dark' ? 'bi bi-sun fs-5 themeIcon' : 'bi bi-moon-stars fs-5 themeIcon';
+            });
+        }
+
+        setTheme(localStorage.getItem('theme') || 'light');
+        themeToggleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                setTheme(htmlElement.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark');
+            });
+        });
+
+        // Menu Mobile Toggle
+        const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+        const sidebarMenu = document.getElementById('sidebarMenu');
+        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+        function toggleMobileMenu() {
+            sidebarMenu.classList.toggle('show');
+            sidebarBackdrop.classList.toggle('show');
+        }
+
+        if(mobileMenuToggle) {
+            mobileMenuToggle.addEventListener('click', toggleMobileMenu);
+            sidebarBackdrop.addEventListener('click', toggleMobileMenu);
+        }
+    </script>
+</body>
+</html>
